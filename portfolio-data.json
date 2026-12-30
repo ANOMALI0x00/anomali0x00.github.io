@@ -1,0 +1,219 @@
+{
+  "portfolioData": {
+    "identidad": {
+      "marca": "ANOMALI0x00",
+      "rol": "Computer Science Student (TSU in progress)",
+      "enfoque": [
+        "Void Linux (runit)",
+        "ANOMALI-SERVER",
+        "Hardware diagnostics",
+        "Custom kernels and packages",
+        "Web and mobile tools"
+      ]
+    },
+    "meta": {
+      "titulo": "ANOMALI0x00 · Developer",
+      "descripcion": "Portfolio of ANOMALI0x00: software development and Linux systems, Void Linux (runit), ANOMALI-SERVER and personal projects."
+    },
+    "hero": {
+      "marca": "ANOMALI0x00",
+      "kicker": "Software Development and Systems",
+      "titular": "ANOMALI0x00",
+      "subtitulo": [
+        "I started out repairing phones and computers. Now I build web and mobile tools and run my own server on Void Linux."
+      ],
+      "indicadores": [
+        {
+          "valor": "Void Linux (runit)",
+          "etiqueta": "System"
+        },
+        {
+          "valor": "ANOMALI-SERVER",
+          "etiqueta": "Server"
+        },
+        {
+          "valor": "C · C++ · Rust",
+          "etiqueta": "Languages"
+        }
+      ],
+      "avatar": {
+        "src": "avatar.webp",
+        "alt": "ANOMALI0x00 avatar"
+      }
+    },
+    "proyectosDestacados": [
+      {
+        "id": "creditech",
+        "titulo": "CrediTECH",
+        "categoria": "Development",
+        "estado": "Featured",
+        "resumen": "Featured project.",
+        "problema": null,
+        "solucion": null,
+        "tradeoff": null,
+        "stack": [],
+        "enlaces": []
+      }
+    ],
+    "habilidades": {
+      "titulo": "Technologies",
+      "sistemas": {
+        "titulo": "Operating systems",
+        "items": [
+          {
+            "nombre": "Void Linux",
+            "nota": "primary · runit"
+          },
+          {
+            "nombre": "Devuan"
+          },
+          {
+            "nombre": "Gentoo"
+          },
+          {
+            "nombre": "Arch Linux"
+          },
+          {
+            "nombre": "Fedora"
+          },
+          {
+            "nombre": "Windows"
+          }
+        ]
+      },
+      "lenguajes": {
+        "titulo": "Languages",
+        "grupos": [
+          {
+            "nombre": "Core / Low level",
+            "items": [
+              "C",
+              "C++",
+              "Rust"
+            ]
+          },
+          {
+            "nombre": "Applied / Web & desktop",
+            "items": [
+              "Python",
+              "HTML",
+              "JavaScript",
+              "TypeScript",
+              "C#"
+            ]
+          },
+          {
+            "nombre": "Exploring / Scripting",
+            "items": [
+              "Go",
+              "Bash (basic)"
+            ]
+          }
+        ]
+      },
+      "desarrollo": {
+        "titulo": "Development",
+        "items": [
+          {
+            "nombre": "Desktop apps",
+            "nota": "Windows · Linux"
+          },
+          {
+            "nombre": "Websites"
+          },
+          {
+            "nombre": "Mobile apps"
+          },
+          "Open source"
+        ]
+      }
+    },
+    "experiencia": [
+      {
+        "id": "experiencia-tecnico-celulares",
+        "rol": "Hardware and mobile repair technician",
+        "organizacion": "Freelance",
+        "periodo": "—",
+        "bullets": [
+          "Diagnose hardware-level failures before replacing parts.",
+          "Validate the device after repair."
+        ],
+        "stack": [
+          "Hardware diagnostics"
+        ]
+      },
+      {
+        "id": "experiencia-infraestructura",
+        "rol": "Operations and infrastructure",
+        "organizacion": "ANOMALI-SERVER",
+        "periodo": "Ongoing",
+        "bullets": [
+          "Self-hosted services in isolated containers with dedicated routing and firewall.",
+          "In-memory state with coordinated dumps to disk.",
+          "Void Linux base with runit."
+        ],
+        "stack": [
+          "Void Linux",
+          "runit",
+          "Isolated containers",
+          "Routing",
+          "Firewall",
+          "RAM/disk synchronization"
+        ]
+      },
+      {
+        "id": "experiencia-kernels",
+        "rol": "Kernels and packages",
+        "organizacion": "Personal projects",
+        "periodo": "Ongoing",
+        "bullets": [
+          "Build custom kernels and packages for the self-hosted environment.",
+          "Build templates and automation to repeat compilations.",
+          "Track changes in the base system."
+        ],
+        "stack": [
+          "Linux",
+          "Kernel",
+          "Custom packages",
+          "Build templates",
+          "Build automation"
+        ]
+      }
+    ],
+    "contacto": {
+      "titulo": "Contact",
+      "texto": "Email me or find me on my socials.",
+      "disponibilidad": null,
+      "email": "gamingofdemon19@gmail.com",
+      "enlaces": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/ANOMALI0x00",
+          "icon": "github",
+          "ariaLabel": "ANOMALI0x00 on GitHub"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/cesar-alexander-gomez-cova-941166451",
+          "icon": "linkedin",
+          "ariaLabel": "Cesar Alexander Gomez Cova on LinkedIn"
+        },
+        {
+          "label": "Email",
+          "url": "mailto:gamingofdemon19@gmail.com",
+          "icon": "email",
+          "ariaLabel": "Compose email to gamingofdemon19@gmail.com in Gmail"
+        }
+      ]
+    },
+    "porCompletar": [
+      "proyectosDestacados: CrediTECH has no verified public details or links yet.",
+      "experiencia[].periodo and organizacion: no dates or clients yet; 'Ongoing', 'Personal projects' and 'ANOMALI-SERVER' are used.",
+      "experiencia-tecnico-celulares: no real company or dates; 'Freelance' and '—' are used."
+    ],
+    "sobreMi": {
+      "titulo": "About me",
+      "texto": "Computer Science student (resuming TSU). I build desktop apps for Windows and Linux, websites and mobile applications. I work mostly in C, C++ and Rust. Open-source first: I run my own stack on Void Linux and prefer free software and open standards over black boxes. I come from diagnosing and repairing computers and phones, so I usually debug before rewriting."
+    }
+  }
+}

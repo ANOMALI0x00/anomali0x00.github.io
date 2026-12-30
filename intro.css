@@ -1,0 +1,432 @@
+/* ==========================================================================
+   ANOMALI0x00 — SHATTERED GLASS INTRO
+   Cinematic overlay + fixed ambient layer (behind the portfolio).
+   Palette: #050706 · #0A1710 · #008F49 · #00FF75 · #E8F0EB
+   ========================================================================== */
+
+:root {
+  --intro-bg: #050706;
+  --intro-emerald: #008f49;
+  --intro-neon: #00ff75;
+  --intro-white: #e8f0eb;
+}
+
+/* The base moves to <html>; <body> stays transparent so the canvas shows through. */
+html {
+  background-color: var(--intro-bg);
+}
+
+body {
+  background-color: transparent;
+}
+
+/* While the intro (animation or crystal hero) covers the screen, the
+   portfolio is neither painted nor accessible: this avoids a content flash on load. */
+body.intro-pending .site-header,
+body.intro-pending #main-content {
+  visibility: hidden;
+}
+
+/* Portfolio content always sits above the ambient layer (z:0). */
+main {
+  position: relative;
+  z-index: 1;
+}
+
+body.intro-pending,
+body.intro-settled {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   INTRO OVERLAY (hidden by default: progressive enhancement)
+   ========================================================================== */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  overflow: hidden;
+  background-color: var(--intro-bg);
+  color: var(--intro-white);
+  /* Crystal hero scroll → fade controlled from intro/index.js:
+     --intro-progress (0..1) lifts the content, --intro-text fades text and
+     --intro-veil fades the crystal/overlay onto the portfolio (no double exposure). */
+  --intro-progress: 0;
+  --intro-text: 1;
+  --intro-veil: 1;
+  opacity: var(--intro-veil);
+}
+
+body.intro-pending .intro,
+body.intro-settled .intro {
+  display: block;
+}
+
+/* When returning to the top from the portfolio, the crystal hero fades in
+   smoothly (the outer overlay still controls opacity through --intro-veil). */
+.intro.is-returning .intro-stage {
+  animation: introReturnIn 0.45s ease both;
+}
+
+@keyframes introReturnIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.intro-stage {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 46% 42% at 50% 50%, rgba(0, 143, 73, 0.1), transparent 70%),
+    var(--intro-bg);
+}
+
+.intro-canvas-slot,
+.intro-fallback,
+.intro-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.intro-canvas-slot {
+  overflow: hidden;
+}
+
+.intro-canvas,
+.ambient-layer canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.intro-vignette {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 74% 66% at 50% 48%, rgba(5, 7, 6, 0) 38%, rgba(5, 7, 6, 0.58) 100%),
+    linear-gradient(180deg, rgba(5, 7, 6, 0.6) 0%, rgba(5, 7, 6, 0) 20%, rgba(5, 7, 6, 0) 76%, rgba(5, 7, 6, 0.78) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Center content: brand and lede (fade-in 3.0 – 4.2 s)
+   -------------------------------------------------------------------------- */
+.intro-content {
+  opacity: var(--intro-text);
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  width: min(92vw, 1000px);
+  transform: translate(-50%, -52%) translateY(calc(var(--intro-progress, 0) * -26px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.intro-content > * {
+  pointer-events: auto;
+}
+
+.intro-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 clamp(1rem, 2.4vh, 1.6rem);
+  font-size: clamp(0.62rem, 0.58rem + 0.2vw, 0.76rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(232, 240, 235, 0.6);
+}
+
+.intro-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--intro-neon);
+  box-shadow: 0 0 12px rgba(0, 255, 117, 0.75);
+}
+
+.intro-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 9.4vw, 7.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  color: var(--intro-white);
+  text-shadow: 0 0 60px rgba(0, 143, 73, 0.22);
+}
+
+.intro-title-accent {
+  color: var(--intro-emerald);
+}
+
+.intro-title::after {
+  content: "";
+  display: block;
+  width: min(56%, 360px);
+  height: 1px;
+  margin: clamp(1rem, 2.6vh, 1.7rem) auto 0;
+  background: linear-gradient(90deg, transparent, var(--intro-neon) 50%, transparent);
+  opacity: 0.85;
+}
+
+.intro-lede {
+  max-width: 52ch;
+  margin: clamp(1.1rem, 2.6vh, 1.8rem) 0 clamp(1.4rem, 3.2vh, 2.2rem);
+  font-size: clamp(0.95rem, 0.9rem + 0.35vw, 1.16rem);
+  line-height: 1.65;
+  color: rgba(232, 240, 235, 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   Debug HUD (only visible with ?debug)
+   -------------------------------------------------------------------------- */
+.intro-meta {
+  position: absolute;
+  left: clamp(1.15rem, 4vw, 3.25rem);
+  bottom: clamp(1rem, 2.6vw, 1.9rem);
+  z-index: 5;
+  font-size: clamp(0.58rem, 0.55rem + 0.15vw, 0.68rem);
+  letter-spacing: 0.2em;
+  color: rgba(232, 240, 235, 0.36);
+  pointer-events: none;
+}
+
+/* Hidden until GSAP takes over (class .is-ready): avoids a text flash on
+   first paint. Afterward, opacity is governed by GSAP and --intro-text. */
+.intro:not(.is-ready) [data-intro-reveal] {
+  opacity: 0;
+}
+
+.intro [data-intro-reveal] {
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   Centered scroll hint at the bottom of the intro
+   -------------------------------------------------------------------------- */
+.intro-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 2;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.45rem 0.2rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  color: rgba(232, 240, 235, 0.78);
+  opacity: 0;
+  visibility: hidden;
+}
+
+body.intro-settled .intro-scroll-hint {
+  visibility: visible;
+}
+
+.intro-scroll-arrow {
+  display: inline-block;
+  color: var(--intro-neon);
+  font-size: 0.9rem;
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(0, 255, 117, 0.6);
+  animation: introHintBob 1.9s ease-in-out infinite;
+}
+
+@keyframes introHintBob {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* ==========================================================================
+   FALLBACK WITHOUT WEBGL (SVG + CSS)
+   ========================================================================== */
+.intro-fallback {
+  z-index: 1;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 50% 46% at 50% 50%, rgba(0, 143, 73, 0.16), transparent 72%),
+    var(--intro-bg);
+}
+
+.intro-fallback[hidden] {
+  display: none;
+}
+
+.fb-mount {
+  position: absolute;
+  inset: 0;
+}
+
+.fb-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fb-shard {
+  filter: drop-shadow(0 0 0 rgba(0, 255, 117, 0));
+}
+
+.fb-seam {
+  position: absolute;
+  top: 50%;
+  left: 19%;
+  right: 19%;
+  height: 2px;
+  margin-top: -1px;
+  background: linear-gradient(90deg, transparent, var(--intro-neon) 16%, var(--intro-white) 50%, var(--intro-neon) 84%, transparent);
+  box-shadow: 0 0 18px rgba(0, 255, 117, 0.6);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 50% 50%;
+}
+
+/* ==========================================================================
+   AMBIENT LAYER (behind the portfolio)
+   ========================================================================== */
+.ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Light substitute when WebGL is unavailable (or the context is lost). */
+.ambient-layer::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  background:
+    radial-gradient(ellipse 34% 44% at 92% 14%, rgba(0, 143, 73, 0.28), transparent 62%),
+    radial-gradient(ellipse 30% 40% at 6% 88%, rgba(0, 143, 73, 0.24), transparent 64%),
+    radial-gradient(ellipse 26% 30% at 86% 92%, rgba(0, 255, 117, 0.08), transparent 66%),
+    conic-gradient(from 210deg at 96% 6%, transparent 0deg, rgba(0, 143, 73, 0.16) 26deg, transparent 58deg),
+    conic-gradient(from 30deg at 2% 96%, transparent 0deg, rgba(0, 143, 73, 0.14) 24deg, transparent 56deg);
+}
+
+.ambient-layer.is-fallback::before,
+.ambient-layer.is-fallback-art::before {
+  opacity: 1;
+}
+
+/* SVG art moved to the background (fallback mode). */
+.ambient-layer .fb-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Center veil: protects readability and lets fragments breathe at the edges. */
+.ambient-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+  background: radial-gradient(
+    ellipse 66% 62% at 50% 40%,
+    rgba(5, 7, 6, 0.92) 0%,
+    rgba(5, 7, 6, 0.72) 50%,
+    rgba(5, 7, 6, 0) 100%
+  );
+}
+
+body.intro-finished .ambient-layer::after {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 639px) {
+  .intro-content {
+    transform: translate(-50%, -54%) translateY(calc(var(--intro-progress, 0) * -20px));
+  }
+
+  .intro-title::after {
+    width: min(70%, 260px);
+  }
+}
+
+@media (max-height: 560px) {
+  .intro-lede {
+    display: none;
+  }
+
+  .intro-title {
+    font-size: clamp(2.2rem, 12vh, 4.2rem);
+  }
+
+  .intro-kicker {
+    margin-bottom: 0.8rem;
+  }
+
+  .intro-title::after {
+    margin-top: 0.8rem;
+  }
+}
+
+/* ==========================================================================
+   PREFERS-REDUCED-MOTION AND PRINT MODE
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ambient-layer::after,
+  .ambient-layer::before {
+    transition: none;
+  }
+
+  .intro.is-returning .intro-stage {
+    animation: none;
+  }
+}
+
+@media print {
+  .intro,
+  .ambient-layer {
+    display: none !important;
+  }
+
+  html {
+    background: #ffffff;
+  }
+
+  body {
+    background-color: #ffffff;
+  }
+
+  main {
+    position: static;
+  }
+}

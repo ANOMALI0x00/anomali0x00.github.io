@@ -1,0 +1,3 @@
+# Temporales locales
+*.log
+.DS_Store

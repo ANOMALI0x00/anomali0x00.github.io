@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Portfolio of ANOMALI0x00: software development and Linux systems, Void Linux (runit), ANOMALI-SERVER and personal projects."
+  />
+  <meta name="theme-color" content="#050706" />
+  <title>ANOMALI0x00 · Developer</title>
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  </script>
+  <link rel="icon" href="avatar.webp" type="image/webp" />
+
+  <!-- Font preconnect to minimize font latency -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Non-blocking fonts: the intro starts without waiting for Google Fonts -->
+  <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'"
+  />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="intro.css" />
+
+  <!-- Without JS the intro cannot animate: hide it and keep the portfolio visible -->
+  <noscript>
+    <style>
+      .intro,
+      .ambient-layer {
+        display: none !important;
+      }
+      body.intro-pending {
+        overflow: auto;
+      }
+      body.intro-pending .site-header,
+      body.intro-pending #main-content {
+        visibility: visible;
+      }
+    </style>
+  </noscript>
+
+  <!-- Three.js and GSAP are served locally (vendor/) so no CDN or build step is needed -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js"
+      }
+    }
+  </script>
+  <!-- Preload the intro module graph (after the importmap) -->
+  <link rel="modulepreload" href="intro/index.js" />
+  <link rel="modulepreload" href="vendor/three/three.module.js" />
+
+  <script src="./vendor/gsap/gsap.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body class="intro-pending">
+  <!-- Flash-free startup: body.intro-pending is already in the HTML, so the overlay
+       covers the page from the first paint. This script only removes it if the user
+       requests reduced motion or if the intro fails to start (safety net). -->
+  <script>
+    (function () {
+      var body = document.body;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
+        body.classList.remove('intro-pending');
+        return;
+      }
+      window.setTimeout(function () {
+        if (!window.ANOMALI_INTRO && body.classList.contains('intro-pending')) {
+          body.classList.remove('intro-pending');
+          body.classList.add('intro-finished');
+          var intro = document.getElementById('intro');
+          if (intro) {
+            intro.style.display = 'none';
+            intro.setAttribute('aria-hidden', 'true');
+          }
+          document.querySelectorAll('.site-header, #main-content').forEach(function (el) {
+            el.removeAttribute('inert');
+            el.removeAttribute('aria-hidden');
+          });
+        }
+      }, 5000);
+    })();
+  </script>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- ================= CINEMATIC INTRO · ANOMALI0x00 =================
+       body.intro-pending shows it from the first paint. When the animation ends it
+       switches to body.intro-settled: crystal hero with the name; scrolling fades it
+       smoothly to reveal the portfolio.
+       The canvas lives in a pointer-events:none layer; the pointer is tracked on window. -->
+  <div class="intro" id="intro" aria-hidden="true" inert>
+    <div class="intro-stage" id="intro-stage">
+      <div class="intro-canvas-slot" id="intro-canvas-slot" aria-hidden="true"></div>
+
+      <!-- SVG/CSS fallback when WebGL is unavailable -->
+      <div class="intro-fallback" id="intro-fallback" hidden aria-hidden="true">
+        <div class="fb-mount" id="intro-fallback-mount"></div>
+        <div class="fb-seam" id="intro-fallback-seam"></div>
+      </div>
+
+      <div class="intro-vignette" aria-hidden="true"></div>
+
+      <div class="intro-content" id="intro-content">
+        <p class="intro-kicker mono" data-intro-reveal>
+          <span class="intro-kicker-dot" aria-hidden="true"></span>
+          <span>SOFTWARE DEVELOPER · LINUX &amp; OPEN SOURCE</span>
+        </p>
+        <h1 class="intro-title" data-intro-reveal>
+          ANOMALI<span class="intro-title-accent">0x00</span>
+        </h1>
+        <p class="intro-lede" data-intro-reveal>
+          I build desktop apps for Windows and Linux, web tools, and mobile applications. I also run my own server on Void Linux.
+        </p>
+      </div>
+
+      <span class="intro-meta mono" id="intro-meta" data-intro-reveal hidden></span>
+
+      <span class="intro-scroll-hint mono" id="intro-scroll-hint" aria-hidden="true">
+        <span>Scroll to continue</span> <span class="intro-scroll-arrow" aria-hidden="true"></span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Ambient layer: when the portfolio is revealed, the canvas moves here (behind content) -->
+  <div class="ambient-layer" id="ambient-layer" aria-hidden="true"></div>
+
+  <!-- ================= STICKY HEADER ================= -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Home · ANOMALI0x00">
+        <img class="brand-avatar" src="avatar.webp" alt="" width="28" height="28" decoding="async" aria-hidden="true" />
+        <span class="brand-prefix" aria-hidden="true">~/</span><span id="brand-name">ANOMALI0x00</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ================= HERO ================= -->
+    <section class="hero section" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <p class="eyebrow mono">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="hero-kicker">Software Development and Systems</span>
+          </p>
+
+          <h1 id="hero-title" class="hero-title">ANOMALI0x00</h1>
+
+          <p class="hero-subtitle" id="hero-subtitle">
+            <span class="hero-subtitle-line">I started out repairing phones and computers. Now I build web and mobile tools and run my own server on Void Linux.</span>
+          </p>
+
+          <dl class="metrics-grid" id="hero-indicators" aria-label="Key indicators">
+            <div class="metric-card">
+              <dt class="metric-label mono">System</dt>
+              <dd class="metric-value mono">Void Linux (runit)</dd>
+            </div>
+            <div class="metric-card">
+              <dt class="metric-label mono">Server</dt>
+              <dd class="metric-value mono">ANOMALI-SERVER</dd>
+            </div>
+            <div class="metric-card">
+              <dt class="metric-label mono">Languages</dt>
+              <dd class="metric-value mono">C · C++ · Rust</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero-avatar-card card" aria-label="ANOMALI0x00 avatar" tabindex="0">
+          <div class="hero-avatar-stage">
+            <img
+              id="hero-avatar"
+              class="hero-avatar"
+              src="avatar.webp"
+              alt="ANOMALI0x00 avatar"
+              width="220"
+              height="220"
+              decoding="async"
+            />
+            <span class="hero-avatar-sheen" aria-hidden="true"></span>
+          </div>
+          <figcaption class="hero-avatar-caption mono">ANOMALI0x00</figcaption>
+        </figure>
+      </div>
+
+      <!-- Block visible only when printing -->
+      <div class="container">
+        <div class="print-only-meta">
+          <p><strong>ANOMALI0x00</strong> · <span>Computer Science student (TSU in progress) · Void Linux (runit) · ANOMALI-SERVER · Hardware diagnostics</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT ME ================= -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="about-title" class="section-title">About me</h2>
+        </header>
+
+        <div class="card about-card">
+          <p class="about-description" id="about-description">
+            Computer Science student (resuming TSU). I build desktop apps for Windows and Linux, websites and mobile applications. I work mostly in C, C++ and Rust. Open-source first: I run my own stack on Void Linux and prefer free software and open standards over black boxes. I come from diagnosing and repairing computers and phones, so I usually debug before rewriting.
+          </p>
+          <ol class="about-focus" id="about-focus">
+            <li><span class="about-focus-text">Void Linux (runit)</span></li>
+            <li><span class="about-focus-text">ANOMALI-SERVER</span></li>
+            <li><span class="about-focus-text">Hardware diagnostics</span></li>
+            <li><span class="about-focus-text">Custom kernels and packages</span></li>
+            <li><span class="about-focus-text">Web and mobile tools</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <hr class="neon-divider" aria-hidden="true" />
+
+    <!-- ================= STACK AND OS ================= -->
+    <section class="section" id="stack" aria-labelledby="stack-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="stack-title" class="section-title">Technologies</h2>
+        </header>
+
+        <div class="stack-groups" id="stack-groups">
+          <article class="card stack-panel">
+            <h3 class="stack-domain">Operating systems</h3>
+            <ul class="chip-list">
+              <li class="chip mono"><span class="item-name">Void Linux</span> <span class="item-note mono">· primary · runit</span></li>
+              <li class="chip mono">Devuan</li>
+              <li class="chip mono">Gentoo</li>
+              <li class="chip mono">Arch Linux</li>
+              <li class="chip mono">Fedora</li>
+              <li class="chip mono">Windows</li>
+            </ul>
+          </article>
+
+          <article class="card stack-panel">
+            <h3 class="stack-domain">Languages</h3>
+            <div class="language-group">
+              <h4 class="language-group-title mono">Core / Low level</h4>
+              <ul class="chip-list">
+                <li class="chip mono">C</li>
+                <li class="chip mono">C++</li>
+                <li class="chip mono">Rust</li>
+              </ul>
+            </div>
+            <div class="language-group">
+              <h4 class="language-group-title mono">Applied / Web &amp; desktop</h4>
+              <ul class="chip-list">
+                <li class="chip mono">Python</li>
+                <li class="chip mono">HTML</li>
+                <li class="chip mono">JavaScript</li>
+                <li class="chip mono">TypeScript</li>
+                <li class="chip mono">C#</li>
+              </ul>
+            </div>
+            <div class="language-group">
+              <h4 class="language-group-title mono">Exploring / Scripting</h4>
+              <ul class="chip-list">
+                <li class="chip mono">Go</li>
+                <li class="chip mono">Bash (basic)</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card stack-panel">
+            <h3 class="stack-domain">Development</h3>
+            <ul class="chip-list">
+              <li class="chip mono"><span class="item-name">Desktop apps</span> <span class="item-note mono">· Windows · Linux</span></li>
+              <li class="chip mono">Websites</li>
+              <li class="chip mono">Mobile apps</li>
+              <li class="chip mono">Open source</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="neon-divider" aria-hidden="true" />
+
+    <!-- ================= EXPERIENCE ================= -->
+    <section class="section" id="experience" aria-labelledby="exp-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="exp-title" class="section-title">Experience</h2>
+        </header>
+
+        <ol class="timeline" id="experience-list">
+          <li class="timeline-item card">
+            <p class="timeline-meta"><span class="timeline-company">Freelance</span> · <span class="timeline-period mono">—</span></p>
+            <h3 class="timeline-role">Hardware and mobile repair technician</h3>
+            <ul class="timeline-achievements">
+              <li>Diagnose hardware-level failures before replacing parts.</li>
+              <li>Validate the device after repair.</li>
+            </ul>
+            <ul class="chip-list" aria-label="Stack: Hardware and mobile repair technician">
+              <li class="chip mono">Hardware diagnostics</li>
+            </ul>
+          </li>
+
+          <li class="timeline-item card">
+            <p class="timeline-meta"><span class="timeline-company">ANOMALI-SERVER</span> · <span class="timeline-period mono">ongoing</span></p>
+            <h3 class="timeline-role">Operations and infrastructure</h3>
+            <ul class="timeline-achievements">
+              <li>Self-hosted services in isolated containers with dedicated routing and firewall.</li>
+              <li>In-memory state with coordinated dumps to disk.</li>
+              <li>Void Linux base with runit.</li>
+            </ul>
+            <ul class="chip-list" aria-label="Stack: Operations and infrastructure">
+              <li class="chip mono">Void Linux</li>
+              <li class="chip mono">runit</li>
+              <li class="chip mono">Isolated containers</li>
+              <li class="chip mono">Routing</li>
+              <li class="chip mono">Firewall</li>
+              <li class="chip mono">RAM/disk synchronization</li>
+            </ul>
+          </li>
+
+          <li class="timeline-item card">
+            <p class="timeline-meta"><span class="timeline-company">Personal projects</span> · <span class="timeline-period mono">ongoing</span></p>
+            <h3 class="timeline-role">Kernels and packages</h3>
+            <ul class="timeline-achievements">
+              <li>Build custom kernels and packages for the self-hosted environment.</li>
+              <li>Build templates and automation to repeat compilations.</li>
+              <li>Track changes in the base system.</li>
+            </ul>
+            <ul class="chip-list" aria-label="Stack: Kernels and packages">
+              <li class="chip mono">Linux</li>
+              <li class="chip mono">Kernel</li>
+              <li class="chip mono">Custom packages</li>
+              <li class="chip mono">Build templates</li>
+              <li class="chip mono">Build automation</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <hr class="neon-divider" aria-hidden="true" />
+
+    <!-- ================= PROJECTS ================= -->
+    <section class="section" id="projects" aria-labelledby="proj-title">
+      <div class="container">
+        <div class="section-header-row">
+          <header class="section-header">
+            <h2 id="proj-title" class="section-title">Projects</h2>
+          </header>
+
+          <!-- Accessible category filters (render.js regenerates them from the JSON) -->
+          <div class="filter-bar" id="project-filters" role="group" aria-label="Filter projects by category">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-filter="infrastructure" aria-pressed="false">Infrastructure</button>
+            <button type="button" class="filter-btn" data-filter="systems" aria-pressed="false">Systems</button>
+            <button type="button" class="filter-btn" data-filter="development" aria-pressed="false">Development</button>
+            <button type="button" class="filter-btn" data-filter="hardware" aria-pressed="false">Hardware</button>
+          </div>
+        </div>
+
+        <p class="projects-status" id="projects-status" aria-live="polite">Featured projects.</p>
+
+        <!-- Static featured projects + public GitHub repositories (render.js replaces the whole grid) -->
+        <div class="projects-grid" id="projects-grid">
+          <article class="card project-card" data-category="development" data-source="pinned">
+            <div class="project-header">
+              <div class="project-badges">
+                <span class="badge badge-accent mono">Development</span>
+                <span class="badge project-state mono is-active">Featured</span>
+              </div>
+            </div>
+            <h3 class="project-title">CrediTECH</h3>
+            <p class="project-summary">Featured project.</p>
+          </article>
+        </div>
+
+        <noscript>
+          <p class="card">Enable JavaScript to load public GitHub repositories and filter by category.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <hr class="neon-divider" aria-hidden="true" />
+
+    <!-- ================= CONTACT ================= -->
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="contact-title" class="section-title">Contact</h2>
+        </header>
+
+        <div class="contact-grid">
+          <div class="contact-info">
+            <h3 class="contact-subtitle mono">Social &amp; contact</h3>
+            <p class="contact-lead" id="contact-lead">
+              Email me or find me on my socials.
+            </p>
+            <!-- Only shown if portfolio-data.json defines contacto.disponibilidad -->
+            <p class="contact-availability mono" id="contact-availability" hidden></p>
+            <!-- Channels generated from contacto.email and contacto.enlaces -->
+            <ul class="contact-icons" id="contact-links">
+              <li>
+                <a
+                  class="contact-icon"
+                  href="https://github.com/ANOMALI0x00"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="ANOMALI0x00 on GitHub"
+                >
+                  <span class="contact-icon-box">
+                    <svg class="contact-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 2.9-.39c.98 0 1.98.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+                    </svg>
+                  </span>
+                  <span class="contact-icon-label mono">GitHub</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  class="contact-icon"
+                  href="https://www.linkedin.com/in/cesar-alexander-gomez-cova-941166451"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Cesar Alexander Gomez Cova on LinkedIn"
+                >
+                  <span class="contact-icon-box">
+                    <svg class="contact-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z"/>
+                    </svg>
+                  </span>
+                  <span class="contact-icon-label mono">LinkedIn</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  class="contact-icon"
+                  href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=gamingofdemon19@gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Compose email to gamingofdemon19@gmail.com in Gmail"
+                >
+                  <span class="contact-icon-box">
+                    <svg class="contact-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                      <rect x="3" y="5" width="18" height="14" rx="2"/>
+                      <path d="m3 7 9 6 9-6"/>
+                    </svg>
+                  </span>
+                  <span class="contact-icon-label mono">Email</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
